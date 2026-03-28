@@ -1,0 +1,3346 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZLM-AI</title>
+    <meta name="description"
+        content="Experience the next generation of AI with ZLM-AI. High-end Text-to-Image, Image-to-Video, and Text-to-Video generation tools.">
+
+    <!-- Google Fonts: Inter and Outfit for a premium feel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        :root {
+            /* Color Palette extracted from logo/image */
+            --bg-deep: #05070a;
+            --bg-secondary: #0d1117;
+            --bg-card: rgba(22, 27, 34, 0.7);
+            --primary: #00f3ff;
+            /* Electric Cyan */
+            --primary-glow: rgba(0, 243, 255, 0.4);
+            --secondary: #ff2d55;
+            /* Electric Red/Crimson */
+            --secondary-glow: rgba(255, 45, 85, 0.3);
+            --accent: #7d40ff;
+            /* Purple glow */
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-bg: rgba(13, 17, 23, 0.8);
+
+            --transition-smooth: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            --transition-bounce: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* --- Toast Notifications --- */
+        #toast-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            padding: 15px 25px;
+            border-radius: 12px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            animation: toastSlideIn 0.3s ease forwards;
+            min-width: 300px;
+        }
+
+        @keyframes toastSlideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .toast.success { border-left: 4px solid var(--primary); }
+        .toast.error { border-left: 4px solid var(--secondary); }
+
+        /* --- Navbar Auth --- */
+        .nav-auth {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px 15px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .user-profile:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .user-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid var(--primary);
+        }
+
+        /* --- AUTH MODAL --- */
+        #auth-modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 5000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(20px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .auth-modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 50px 40px;
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.8);
+        }
+
+        .auth-modal h2 {
+            font-size: 32px; margin-bottom: 15px;
+            background: linear-gradient(to bottom, #fff, #888);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .auth-modal p { color: var(--text-muted); margin-bottom: 35px; font-size: 15px; }
+
+        .auth-btn-google {
+            background: white; color: #000; width: 100%; padding: 16px; border-radius: 12px;
+            font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center;
+            gap: 12px; text-decoration: none; transition: var(--transition-bounce); margin-bottom: 20px;
+        }
+
+        .auth-btn-google:hover { transform: scale(1.02); box-shadow: 0 0 30px rgba(255,255,255,0.2); }
+
+        .terms-consent { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+        .terms-consent a { color: var(--primary); text-decoration: none; border-bottom: 1px solid transparent; transition: 0.3s; }
+
+        .terms-consent a:hover { border-bottom-color: var(--primary); }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .close-modal {
+            position: absolute; top: 25px; right: 25px;
+            background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border);
+            color: white; width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: var(--transition-smooth); z-index: 10;
+        }
+        .close-modal:hover { background: var(--secondary); border-color: var(--secondary); transform: rotate(90deg); }
+
+        /* --- AUTH MODAL --- */
+        #auth-modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85); z-index: 5000;
+            display: none; align-items: center; justify-content: center;
+            backdrop-filter: blur(20px); animation: fadeIn 0.3s ease;
+        }
+        .auth-modal {
+            background: var(--bg-secondary); border: 1px solid var(--glass-border);
+            border-radius: 28px; padding: 50px 40px; width: 90%; max-width: 450px;
+            text-align: center; position: relative; box-shadow: 0 40px 100px rgba(0,0,0,0.8);
+        }
+        .auth-modal h2 {
+            font-size: 32px; margin-bottom: 15px; background: linear-gradient(to bottom, #fff, #888);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .auth-modal p { color: var(--text-muted); margin-bottom: 35px; font-size: 15px; }
+        .auth-btn-google {
+            background: white; color: #000; width: 100%; padding: 16px; border-radius: 12px;
+            font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center;
+            gap: 12px; text-decoration: none; transition: var(--transition-bounce); margin-bottom: 20px;
+        }
+        .auth-btn-google:hover { transform: scale(1.02); box-shadow: 0 0 30px rgba(255,255,255,0.1); }
+        .terms-consent { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+        .terms-consent a { color: var(--primary); text-decoration: none; border-bottom: 1px solid transparent; transition: 0.3s; }
+        .terms-consent a:hover { border-bottom-color: var(--primary); }
+        .close-modal {
+            position: absolute; top: 25px; right: 25px; background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border); color: white; width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition-smooth); z-index: 10;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        .logo-text {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+        }
+
+        /* --- Custom Scrollbar --- */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-deep);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* --- Background Glows --- */
+        .glow-sphere {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+            z-index: -1;
+            filter: blur(80px);
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        .glow-sphere-1 {
+            top: -200px;
+            right: -200px;
+        }
+
+        .glow-sphere-2 {
+            bottom: -200px;
+            left: -200px;
+            background: radial-gradient(circle, var(--secondary-glow) 0%, transparent 70%);
+        }
+
+        /* --- Navigation --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: transparent;
+            backdrop-filter: blur(10px);
+            transition: var(--transition-smooth);
+            border-bottom: 1px solid transparent;
+        }
+
+        nav.scrolled {
+            padding: 15px 6%;
+            background: var(--glass-bg);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+            transition: var(--transition-smooth);
+        }
+
+        .logo-container:hover {
+            transform: scale(1.05);
+        }
+
+        .logo-img {
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .logo-text {
+            font-size: 24px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            transition: var(--transition-smooth);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background: var(--primary);
+            transition: var(--transition-smooth);
+        }
+
+        .nav-link:hover {
+            color: white;
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        .nav-link.active {
+            color: white;
+        }
+
+        /* --- Sections Management --- */
+        .section-view {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            min-height: 100vh;
+            padding-top: 100px;
+        }
+
+        .section-view.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 160px 6% 100px;
+        }
+
+        .badge {
+            background: rgba(0, 243, 255, 0.1);
+            color: var(--primary);
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            animation: fadeInDown 1s ease;
+        }
+
+        .hero h1 {
+            font-size: 80px;
+            line-height: 1.1;
+            margin-bottom: 25px;
+            max-width: 900px;
+            background: linear-gradient(180deg, #fff 0%, #aaa 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: fadeInUp 1s ease 0.2s backwards;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin-bottom: 45px;
+            animation: fadeInUp 1s ease 0.4s backwards;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--bg-deep);
+            padding: 18px 45px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            text-decoration: none;
+            transition: var(--transition-bounce);
+            box-shadow: 0 0 30px var(--primary-glow);
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            animation: fadeInUp 1s ease 0.6s backwards;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05) translateY(-5px);
+            box-shadow: 0 0 50px var(--primary-glow);
+        }
+
+        /* --- Alternating Showcase Section --- */
+        .showcase-container {
+            padding: 100px 6%;
+            display: flex;
+            flex-direction: column;
+            gap: 150px;
+        }
+
+        .showcase-row {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .showcase-row.reverse {
+            grid-template-columns: 1.2fr 1fr;
+        }
+
+        .showcase-content {
+            opacity: 0;
+            transition: all 1s ease;
+        }
+
+        .showcase-image-wrapper {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transition: all 1.2s ease;
+            height: 500px;
+            background: #000;
+        }
+
+        /* Animation Directions */
+        .showcase-row:not(.reverse) .showcase-content {
+            transform: translateX(-50px);
+        }
+
+        .showcase-row:not(.reverse) .showcase-image-wrapper {
+            transform: translateX(50px);
+        }
+
+        .showcase-row.reverse .showcase-content {
+            transform: translateX(50px);
+            order: 2;
+        }
+
+        .showcase-row.reverse .showcase-image-wrapper {
+            transform: translateX(-50px);
+            order: 1;
+        }
+
+        .showcase-row.visible .showcase-content,
+        .showcase-row.visible .showcase-image-wrapper {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .prompt-box {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            font-family: 'monospace';
+            font-size: 15px;
+            color: var(--primary);
+            position: relative;
+            margin-top: 20px;
+        }
+
+        .prompt-box::before {
+            content: 'PROMPT';
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: var(--bg-deep);
+            padding: 0 10px;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+        }
+
+        .showcase-img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            transition: transform 0.8s ease;
+        }
+
+        .showcase-image-wrapper:hover .showcase-img {
+            transform: scale(1.05);
+        }
+
+        /* --- Reviews Section --- */
+        .reviews {
+            padding: 100px 6%;
+            text-align: center;
+        }
+
+        .reviews h2 {
+            font-size: 45px;
+            margin-bottom: 60px;
+        }
+
+        .review-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .review-card {
+            background: var(--bg-card);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            text-align: left;
+            transition: var(--transition-smooth);
+        }
+
+        .review-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 243, 255, 0.05);
+        }
+
+        .review-text {
+            color: var(--text-muted);
+            font-style: italic;
+            margin-bottom: 25px;
+            font-size: 16px;
+        }
+
+        .reviewer {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .reviewer-img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #222;
+        }
+
+        .reviewer-info h4 {
+            font-size: 16px;
+        }
+
+        .reviewer-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* --- GENERATE SECTION UI --- */
+        .generate-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 50px;
+            padding: 0 6%;
+        }
+
+        .tab-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            padding: 15px 30px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition-smooth);
+            flex: 1;
+            max-width: 250px;
+            text-align: center;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: var(--bg-deep);
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .generate-container {
+            max-width: 1900px;
+            margin: 0 auto;
+            padding: 0 4% 100px;
+            display: grid;
+            grid-template-columns: 1.2fr 325px;
+            gap: 60px;
+        }
+
+        .generator-box {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 40px;
+            border: 1px solid var(--glass-border);
+            position: relative;
+        }
+
+        .input-group {
+            margin-bottom: 30px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        textarea,
+        select,
+        input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 15px;
+            color: white;
+            font-size: 16px;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        textarea:focus,
+        select:focus,
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .model-selector {
+            pointer-events: none;
+            /* User can only see zlm.ai as selected */
+            opacity: 0.8;
+        }
+
+        .gen-status {
+            margin-top: 30px;
+            min-height: 400px;
+            border: 2px dashed var(--glass-border);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: var(--text-muted);
+            gap: 20px;
+        }
+
+        .history-box {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 30px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 20px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding-right: 12px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) transparent;
+        }
+
+        .history-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .history-list::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        .history-item {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            flex-shrink: 0;
+            border-radius: 16px;
+            background: #111;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            position: relative;
+        }
+
+        .history-item:hover {
+            border-color: var(--primary);
+            transform: scale(1.02) translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 243, 255, 0.2);
+            z-index: 10;
+        }
+
+        .history-item-media {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+            background: #05070a;
+        }
+
+        /* --- PROMPTS PAGE --- */
+        .prompts-list {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 6%;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .prompt-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .prompt-card h3 {
+            margin-bottom: 12px;
+            color: var(--primary);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .prompt-rect {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 8px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            max-height: 55px;
+            transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1), white-space 0.2s 0.2s;
+            color: var(--text-muted);
+            font-family: monospace;
+        }
+
+        .prompt-card:hover .prompt-rect {
+            white-space: normal;
+            max-height: 300px;
+            color: white;
+        }
+
+        /* --- PRICING PAGE (MODAL STYLE) --- */
+        #pricing-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(15px);
+            animation: zoomFade 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .pricing-card {
+            background: rgba(13, 17, 23, 0.9);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            padding: 60px 50px;
+            max-width: 550px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 50px 100px rgba(0, 0, 0, 0.9);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .pricing-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--primary), var(--secondary), transparent);
+        }
+
+        .free-badge {
+            font-size: 100px;
+            font-weight: 800;
+            font-family: 'Outfit';
+            line-height: 1;
+            background: linear-gradient(135deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 0 20px var(--primary-glow));
+        }
+
+        .enjoy-text {
+            font-size: 24px;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            font-weight: 400;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+        }
+
+        .pricing-features {
+            list-style: none;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 45px;
+            text-align: left;
+        }
+
+        .pricing-feature {
+            font-size: 16px;
+            color: var(--text-main);
+            letter-spacing: 1.5px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-transform: uppercase;
+            font-weight: 500;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 10px;
+        }
+
+        .pricing-feature i {
+            color: var(--primary);
+            font-size: 22px;
+            filter: drop-shadow(0 0 5px var(--primary-glow));
+        }
+
+        .first-come {
+            background: rgba(255, 243, 255, 0.03);
+            padding: 12px 25px;
+            border-radius: 50px;
+            border: 1px solid var(--glass-border);
+            display: inline-block;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .close-pricing {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+            z-index: 10;
+        }
+
+        .close-pricing:hover {
+            border-color: var(--secondary);
+            color: var(--secondary);
+            transform: rotate(90deg);
+        }
+
+        /* --- Animations --- */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes zoomFade {
+            from {
+                opacity: 0;
+                transform: scale(1.1);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* --- Footer --- */
+        footer {
+            padding: 80px 6% 40px;
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .footer-logo {
+            text-align: center;
+        }
+
+        .socials {
+            display: flex;
+            gap: 20px;
+        }
+
+        .socials a {
+            color: var(--text-muted);
+            font-size: 24px;
+            transition: var(--transition-smooth);
+        }
+
+        .socials a:hover {
+            color: var(--primary);
+            transform: translateY(-5px);
+        }
+
+        .copyright {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .hero h1 {
+                font-size: 50px;
+            }
+
+            .showcase-row {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .showcase-row.reverse {
+                grid-template-columns: 1fr;
+            }
+
+            .showcase-row.reverse .showcase-content {
+                order: 1;
+            }
+
+            .showcase-row.reverse .showcase-image-wrapper {
+                order: 2;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .generate-tabs {
+                flex-direction: column;
+            }
+
+            .generate-container {
+                grid-template-columns: 1fr;
+            }
+
+            .review-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .community-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* --- COMMUNITY SECTION --- */
+        .community-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 6%;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+        }
+
+        .community-card {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 50px 30px;
+            text-align: center;
+            transition: var(--transition-smooth);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .community-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary);
+            opacity: 0;
+            transition: var(--transition-smooth);
+        }
+
+        .community-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .community-card:hover::before {
+            opacity: 1;
+        }
+
+        .comm-img {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            margin-bottom: 25px;
+            filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.1));
+        }
+
+        .card-yt::before {
+            background: #ff0000;
+        }
+
+        .card-yt:hover {
+            border-color: #ff0000;
+            box-shadow: 0 30px 60px rgba(255, 0, 0, 0.1);
+        }
+
+        .card-dc::before {
+            background: #5865F2;
+        }
+
+        .card-dc:hover {
+            border-color: #5865F2;
+            box-shadow: 0 30px 60px rgba(88, 101, 242, 0.1);
+        }
+
+        .card-ig::before {
+            background: linear-gradient(45deg, #f09433, #bc1888);
+        }
+
+        .card-ig:hover {
+            border-color: #bc1888;
+            box-shadow: 0 30px 60px rgba(188, 24, 136, 0.1);
+        }
+
+        .join-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition-smooth);
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .join-btn:hover {
+            background: white;
+            color: black;
+            box-shadow: 0 10px 20px rgba(255, 255, 255, 0.1);
+        }
+
+        /* --- TOOLS DIRECTORY --- */
+        .filter-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 60px;
+            padding: 0 6%;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            padding: 12px 35px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            letter-spacing: 1px;
+            transition: var(--transition-smooth);
+            text-transform: uppercase;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: var(--bg-deep);
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 6% 100px;
+        }
+
+        .tool-card {
+            background: #0d1117;
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-info {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            flex: 1;
+        }
+
+        .tool-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+            font-family: 'Outfit';
+            text-decoration: none;
+            transition: var(--transition-smooth);
+            display: inline-block;
+        }
+
+        .tool-title:hover {
+            color: #0084ff;
+            text-decoration: underline;
+        }
+
+        .tool-logo {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            background: #1f2937;
+            object-fit: contain;
+            padding: 8px;
+            flex-shrink: 0;
+        }
+
+        .tool-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag {
+            font-size: 9px;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid transparent;
+        }
+
+        /* Tag Colors remain consistent */
+        .tag-unlimited { background: rgba(0, 243, 255, 0.1); color: #00f3ff; border-color: rgba(0, 243, 255, 0.2); }
+        .tag-txt2txt { background: rgba(255, 45, 85, 0.1); color: #ff2d55; border-color: rgba(255, 45, 85, 0.2); }
+        .tag-txt2img { background: rgba(125, 64, 255, 0.1); color: #7d40ff; border-color: rgba(125, 64, 255, 0.2); }
+        .tag-txt2video { background: rgba(0, 255, 136, 0.1); color: #00ff88; border-color: rgba(0, 255, 136, 0.2); }
+        .tag-txt2audio { background: rgba(255, 170, 0, 0.1); color: #ffaa00; border-color: rgba(255, 170, 0, 0.2); }
+        .tag-motion { background: rgba(148, 163, 184, 0.1); color: #94a3b8; border-color: rgba(148, 163, 184, 0.2); }
+
+        .tool-card.hidden {
+            display: none;
+        }
+
+        /* --- PDF SECTION STYLES --- */
+        .pdf-step-card {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            position: relative;
+            transition: var(--transition-smooth);
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        .pdf-step-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .pdf-step-row {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 80px;
+            align-items: center;
+            opacity: 0;
+            transform: translateX(-40px);
+            transition: all 1s cubic-bezier(0.23, 1, 0.32, 1);
+            margin-bottom: 120px;
+        }
+
+        /* Removed .pdf-step-row styles */
+
+        .step-tag {
+            font-family: 'Outfit';
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px var(--primary-glow);
+            display: block;
+        }
+
+        .step-headline {
+            font-size: 42px;
+            color: #fff;
+            margin-bottom: 30px;
+            font-weight: 800;
+            line-height: 1.1;
+            max-width: 800px;
+        }
+
+        .step-visual {
+            width: 100%;
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            overflow: hidden;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8);
+            margin-top: 30px;
+            background: #000;
+            position: relative;
+        }
+
+        .step-visual img {
+            width: 100%;
+            display: block;
+            transition: transform 1.2s ease;
+        }
+
+        .pdf-step-card:hover .step-visual img {
+            /* Updated selector */
+            transform: scale(1.05);
+        }
+
+        .glow-text-primary {
+            color: var(--primary);
+            text-shadow: 0 0 30px var(--primary-glow);
+            font-weight: 800;
+        }
+
+        /* --- RATIO SELECTOR --- */
+        .ratio-selector {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .ratio-btn {
+            flex: 1;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            color: var(--text-muted);
+            font-size: 12px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .ratio-btn i {
+            font-size: 18px;
+        }
+
+        .ratio-btn.active {
+            background: rgba(0, 243, 255, 0.1);
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .ratio-btn:hover:not(.active) {
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #fff;
+        }
+
+
+
+        .preview-area {
+            margin-top: 30px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px dashed var(--glass-border);
+            border-radius: 20px;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        #preview-display-box {
+            width: 100%;
+        }
+
+        #preview-display-box img,
+        #preview-display-box video {
+            max-width: 100%;
+            max-height: 500px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+        }
+
+        .animate-spin {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- PROMPTS OVERHAUL --- */
+        .prompt-agent-card {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            transition: var(--transition-smooth);
+        }
+
+        .prompt-agent-card:hover {
+            border-color: var(--primary);
+        }
+
+        .prompt-json-block {
+            background: #000;
+            padding: 40px 30px 30px;
+            border-radius: 16px;
+            font-family: 'monospace';
+            font-size: 16px;
+            color: #fff;
+            line-height: 1.6;
+            border: 1px solid var(--glass-border);
+            position: relative;
+            white-space: pre-wrap;
+            margin-top: 25px;
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition-smooth);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            z-index: 10;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary);
+            color: var(--bg-deep);
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .copy-btn.copied {
+            background: #00ff88;
+            color: #000;
+            border-color: #00ff88;
+        }
+
+        .tips-section {
+            padding: 100px 6%;
+            background: rgba(255, 255, 255, 0.01);
+            border-radius: 40px;
+            margin: 60px 0;
+            border: 1px solid var(--glass-border);
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .tip-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            padding: 30px;
+            border-radius: 16px;
+            transition: var(--transition-smooth);
+        }
+
+        .tip-card:hover {
+            border-color: var(--secondary);
+            transform: translateY(-5px);
+        }
+
+        .tip-card h4 {
+            color: var(--secondary);
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-family: 'Outfit';
+        }
+
+        .tip-card p {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        @media (max-width: 1024px) {
+            .tips-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .tips-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* --- COMING SOON SECTION --- */
+        .coming-soon-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 4%;
+            text-align: center;
+            min-height: 50vh;
+        }
+
+        .coming-soon-text {
+            font-size: clamp(30px, 6vw, 70px);
+            font-weight: 900;
+            font-family: 'Outfit';
+            color: var(--primary);
+            text-shadow: 0 0 20px var(--primary-glow), 0 0 40px var(--primary-glow);
+            letter-spacing: 8px;
+            animation: pulseGlow 2s infinite alternate;
+            text-transform: uppercase;
+        }
+
+        @keyframes pulseGlow {
+            from {
+                text-shadow: 0 0 20px var(--primary-glow), 0 0 40px var(--primary-glow);
+                transform: scale(1);
+            }
+
+            to {
+                text-shadow: 0 0 40px var(--primary-glow), 0 0 60px var(--primary-glow), 0 0 80px var(--primary-glow);
+                transform: scale(1.02);
+            }
+        }
+
+        /* --- AI Helper Bot Styles --- */
+        .bot-container {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .bot-avatar-wrapper {
+            position: relative;
+            cursor: pointer;
+            transition: var(--transition-bounce);
+            z-index: 10001;
+        }
+
+        .bot-avatar-wrapper:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .bot-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 3px solid var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow);
+            object-fit: cover;
+            background: var(--bg-deep);
+            transition: var(--transition-smooth);
+        }
+
+        .bot-badge {
+            position: absolute;
+            top: -45px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--glass-bg);
+            border: 1px solid var(--primary);
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary);
+            white-space: nowrap;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            opacity: 1;
+            transition: var(--transition-smooth);
+            pointer-events: none;
+            animation: bot-float 3s ease-in-out infinite;
+        }
+
+        .bot-badge::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 6px solid var(--primary);
+        }
+
+        @keyframes bot-float {
+            0%, 100% { transform: translate(-50%, 0); }
+            50% { transform: translate(-50%, -8px); }
+        }
+
+        .bot-chat-embed {
+            position: fixed;
+            bottom: 120px;
+            left: -400px; /* Hidden off-screen left */
+            width: 380px;
+            height: 550px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            z-index: 10000;
+            pointer-events: none;
+        }
+
+        .bot-chat-embed.active {
+            left: 30px; /* Slide in to position */
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-header-info h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .chat-status {
+            width: 10px;
+            height: 10px;
+            background: #00ff88;
+            border-radius: 50%;
+            border: 2px solid var(--bg-secondary);
+            box-shadow: 0 0 10px #00ff88;
+        }
+
+        .close-chat {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 24px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-chat:hover {
+            color: var(--secondary);
+            transform: rotate(90deg);
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) transparent;
+        }
+
+        .chat-message {
+            padding: 14px 18px;
+            border-radius: 18px;
+            font-size: 14px;
+            max-width: 85%;
+            line-height: 1.5;
+            animation: messageFade 0.4s ease backwards;
+        }
+
+        @keyframes messageFade {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chat-message.bot {
+            background: rgba(255, 255, 255, 0.05);
+            color: #eee;
+            border-bottom-left-radius: 4px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .chat-message.user {
+            align-self: flex-end;
+            background: var(--primary);
+            color: var(--bg-deep);
+            font-weight: 600;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 5px 15px var(--primary-glow);
+        }
+
+        .chat-footer {
+            padding: 20px;
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .chat-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            padding: 12px 18px;
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            transition: var(--transition-smooth);
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .send-btn {
+            background: var(--primary);
+            color: var(--bg-deep);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            font-size: 20px;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05) translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        @media (max-width: 500px) {
+            .bot-chat-embed {
+                width: calc(100% - 60px);
+                bottom: 110px;
+                height: 450px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="glow-sphere glow-sphere-1"></div>
+    <div class="glow-sphere glow-sphere-2"></div>
+
+    <nav id="navbar">
+        <a href="#" class="logo-container" onclick="showSection('home')">
+            <img src="img.jpg" alt="ZLM-AI" class="logo-img">
+            <span class="logo-text">ZLM-AI</span>
+        </a>
+        <div class="nav-links">
+            <a href="javascript:void(0)" class="nav-link active" onclick="showSection('home')">Home</a>
+            <a href="javascript:void(0)" class="nav-link" onclick="showSection('community')">Community</a>
+            <a href="javascript:void(0)" class="nav-link" onclick="showSection('generate')">Generate</a>
+            <a href="javascript:void(0)" class="nav-link" onclick="showSection('tools')">Free AI Tools</a>
+            <a href="javascript:void(0)" class="nav-link" onclick="showSection('prompts')">Prompts</a>
+            <a href="javascript:void(0)" class="nav-link" onclick="showSection('pdf')">PDF</a>
+            <a href="javascript:void(0)" class="nav-link" onclick="openPricing()">Pricing</a>
+        </div>
+
+        <div class="nav-auth" id="navAuth">
+            <a href="/api/auth/login" class="btn-primary" style="padding: 10px 25px; font-size: 14px; animation: none;">
+                Login with Google <i class="ph ph-google-logo"></i>
+            </a>
+        </div>
+    </nav>
+
+    <!-- SECTION: HOME -->
+    <div id="section-home" class="section-view active">
+        <section class="hero">
+            <div class="badge">Next Gen AI Platform</div>
+            <h1>Create Magic with<br>Artificial Intelligence</h1>
+            <p>Create AI-powered content and discover the best free tools to scale your vision.</p>
+            <button class="btn-primary" onclick="showSection('generate')">
+                Start Creating <i class="ph ph-arrow-right"></i>
+            </button>
+        </section>
+
+        <section class="showcase-container">
+            <!-- Row 1: Right Side Image -->
+            <div class="showcase-row">
+                <div class="showcase-content">
+                    <h2 style="font-size: 38px; margin-bottom: 20px;">Next-Gen AI Interface</h2>
+                    <p style="color: var(--text-muted); font-size: 17px;">Experience high-fidelity holographic
+                        dashboards with ultra-clean layouts and cinematic lighting for professional AI workflows.</p>
+                    <div class="prompt-box">
+
+                        "futuristic AI dashboard interface, dark mode, glowing neon accents, holographic UI panels,
+                        ultra clean layout, soft gradients, cinematic lighting, high detail, 4k"
+                    </div>
+                </div>
+                <div class="showcase-image-wrapper">
+                    <img src="1.png" alt="AI Interface" class="showcase-img">
+                </div>
+            </div>
+
+            <!-- Row 2: Left Side Image -->
+            <div class="showcase-row reverse">
+                <div class="showcase-content">
+                    <h2 style="font-size: 38px; margin-bottom: 20px;">Minimal Workspace Design</h2>
+                    <p style="color: var(--text-muted); font-size: 17px;">Synthesize modern workspace aesthetics
+                        featuring sleek desk setups and soft natural light for a premium creative environment.</p>
+                    <div class="prompt-box">
+
+                        "minimal modern workspace, sleek desk setup, soft natural light, neutral tones, glass and metal
+                        textures, premium aesthetic, shallow depth of field, 4k"
+                    </div>
+                </div>
+                <div class="showcase-image-wrapper">
+                    <img src="2.png" alt="Minimal Workspace" class="showcase-img">
+                </div>
+            </div>
+
+            <!-- Row 3: Right Side Image -->
+            <div class="showcase-row">
+                <div class="showcase-content">
+                    <h2 style="font-size: 38px; margin-bottom: 20px;">Cyberpunk Nightscape</h2>
+                    <p style="color: var(--text-muted); font-size: 17px;">Generate vibrant cyberpunk cityscapes with
+                        intricate rain reflections and deep cinematic contrast in stunning 4K detail.</p>
+                    <div class="prompt-box">
+
+                        "cyberpunk city at night, neon lights, rain reflections, deep contrast, cinematic atmosphere,
+                        ultra detailed, vibrant glow, 4k"
+                    </div>
+                </div>
+                <div class="showcase-image-wrapper">
+                    <img src="3.png" alt="Cyberpunk City" class="showcase-img">
+                </div>
+            </div>
+
+            <!-- Row 4: Left Side Image -->
+            <div class="showcase-row reverse">
+                <div class="showcase-content">
+                    <h2 style="font-size: 38px; margin-bottom: 20px;">Energy Flow Visualization</h2>
+                    <p style="color: var(--text-muted); font-size: 17px;">Visualize abstract artificial intelligence
+                        concepts with flowing energy waves and glowing particles in a futuristic space.</p>
+                    <div class="prompt-box">
+
+                        "abstract artificial intelligence concept, flowing energy waves, glowing particles, smooth
+                        gradients, dark background, futuristic, ultra sharp, 4k"
+                    </div>
+                </div>
+                <div class="showcase-image-wrapper">
+                    <img src="4.png" alt="AI Concept" class="showcase-img">
+                </div>
+            </div>
+
+            <!-- Row 5: Right Side Image -->
+            <div class="showcase-row">
+                <div class="showcase-content">
+                    <h2 style="font-size: 38px; margin-bottom: 20px;">Digital Human Synergy</h2>
+                    <p style="color: var(--text-muted); font-size: 17px;">Explore the fusion of humanity and digital
+                        interfaces through detailed holographic overlays and atmospheric neon lighting.</p>
+                    <div class="prompt-box">
+
+                        "human face merging with digital interface, holographic overlays, blue neon glow, high detail,
+                        futuristic concept, cinematic lighting, 4k"
+                    </div>
+                </div>
+                <div class="showcase-image-wrapper">
+                    <img src="5.png" alt="Digital Fusion" class="showcase-img">
+                </div>
+            </div>
+        </section>
+
+        <section class="reviews">
+            <h2>Trusted by Visionaries</h2>
+            <div class="review-grid">
+                <div class="review-card">
+                    <p class="review-text">"ZLM-AI has completely revolutionized our design workflow. The image quality
+                        is leagues ahead of anything else available today."</p>
+                    <div class="reviewer">
+                        <div class="reviewer-img"></div>
+                        <div class="reviewer-info">
+                            <h4>Alex Rivers</h4>
+                            <p>Art Director @ PixelFlow</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="review-card">
+                    <p class="review-text">"The video generation is mind-blowing. Seeing my static concepts come to life
+                        in seconds is a game-changer for my studio."</p>
+                    <div class="reviewer">
+                        <div class="reviewer-img"></div>
+                        <div class="reviewer-info">
+                            <h4>Sarah Jenkins</h4>
+                            <p>Independent Filmmaker</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="review-card">
+                    <p class="review-text">"The cleanest UI I've ever used in an AI tool. It feels premium, fast, and
+                        remarkably intuitive. 10/10 recommendation."</p>
+                    <div class="reviewer">
+                        <div class="reviewer-img"></div>
+                        <div class="reviewer-info">
+                            <h4>David Chen</h4>
+                            <p>Product Designer</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- SECTION: GENERATE -->
+    <div id="section-generate" class="section-view">
+        <div style="text-align: center; margin-bottom: 60px;">
+            <h1 style="font-size: 60px;">AI Creation Studio</h1>
+            <p style="color: var(--text-muted);">Make ai genrated content</p>
+        </div>
+
+        <div class="generate-tabs">
+            <button class="tab-btn active" onclick="switchGenMode('t2i')"><i class="ph ph-image"></i> Text to
+                Image</button>
+            <button class="tab-btn" onclick="switchGenMode('i2v')"><i class="ph ph-video-camera"></i> Image to
+                Video</button>
+            <button class="tab-btn" onclick="switchGenMode('t2v')"><i class="ph ph-film-strip"></i> Text to
+                Video</button>
+        </div>
+
+        <div class="coming-soon-container" id="coming-soon">
+            <h2 class="coming-soon-text">COMMING SOON....</h2>
+        </div>
+
+        <div class="generate-container">
+            <div class="generator-box">
+                <div class="input-group">
+                    <label>Selected Model</label>
+                    <select class="model-selector">
+                        <option value="zlm-ai">zlm.ai</option>
+                    </select>
+                </div>
+
+                <div id="t2i-inputs" class="gen-mode-inputs">
+                    <div class="input-group">
+                        <label>Describe your vision</label>
+                        <textarea id="image-prompt"
+                            placeholder="e.g. A futuristic landscape with flying cars and neon lights..."></textarea>
+                    </div>
+                </div>
+
+                <div id="i2v-inputs" class="gen-mode-inputs" style="display: none;">
+                    <div class="input-group">
+                        <label>Source Image URL (Reference for Motion)</label>
+                        <input type="text" id="i2v-image-url" placeholder="Paste your image URL here (e.g. https://...)"
+                            style="width: 100%; border-radius: 10px; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); color: #fff;">
+                    </div>
+                    <div class="input-group" style="margin-top: 15px;">
+                        <label>Describe the desired motion</label>
+                        <textarea id="i2v-prompt"
+                            placeholder="e.g. The character slowly blinks and smiles at the camera..."></textarea>
+                    </div>
+                </div>
+
+                <div id="t2v-inputs" class="gen-mode-inputs" style="display: none;">
+                    <div class="input-group">
+                        <label>Video Scenario Prompt</label>
+                        <textarea id="video-prompt"
+                            placeholder="e.g. A cinematic drone shot of a volcanic eruption on an ice planet..."></textarea>
+                    </div>
+                </div>
+
+                <!-- NEW: ASPECT RATIO SECTION -->
+                <div class="input-group" style="margin-top: 20px;">
+                    <label>Aspect Ratio</label>
+                    <div class="ratio-selector" id="ratio-selector">
+                        <!-- Square only for images -->
+                        <button class="ratio-btn active" id="ratio-square" onclick="setRatio('1:1')">
+                            <i class="ph ph-rectangle"></i>
+                            <span>SQUARE (1:1)</span>
+                        </button>
+                        <button class="ratio-btn" id="ratio-landscape" onclick="setRatio('16:9')">
+                            <i class="ph ph-monitor"></i>
+                            <span>LANDSCAPE (16:9)</span>
+                        </button>
+                        <button class="ratio-btn" id="ratio-portrait" onclick="setRatio('9:16')">
+                            <i class="ph ph-device-mobile"></i>
+                            <span>PORTRAIT (9:16)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button id="gen-btn" class="btn-primary" onclick="generateNow()"
+                    style="width: 100%; justify-content: center; margin-top: 20px;">
+                    Generate Now <i class="ph ph-sparkle"></i>
+                </button>
+
+                <div id="preview-area" class="preview-area">
+                    <div id="status-display">
+                        <i class="ph ph-monitor-play"
+                            style="font-size: 50px; opacity: 0.3; margin-bottom: 15px; display: block; margin-left: auto; margin-right: auto;"></i>
+                        <p style="color: var(--text-muted);">Click "Generate Now" to start.</p>
+                    </div>
+                    <div id="preview-display-box" style="display: none;">
+                        <!-- Preview content injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="history-box">
+                <h3>Your Generations:</h3>
+
+                <div class="history-list">
+                    <!-- History items will appear here -->
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION: FREE AI TOOLS -->
+    <div id="section-tools" class="section-view">
+        <div style="text-align: center; margin-bottom: 60px; padding: 0 6%;">
+            <h1 style="font-size: clamp(40px, 8vw, 70px); line-height: 1;">Free AI Tools</h1>
+            <p
+                style="color: var(--text-muted); margin-top: 20px; font-size: 18px; max-width: 700px; margin-left: auto; margin-right: auto;">
+                Discover all Free & Fremium AI tools to use .</p>
+        </div>
+
+        <div class="filter-container">
+            <button class="filter-btn active" onclick="filterTools('all', this)">ALL</button>
+            <button class="filter-btn" onclick="filterTools('image', this)">IMAGE</button>
+            <button class="filter-btn" onclick="filterTools('video', this)">VIDEO</button>
+            <button class="filter-btn" onclick="filterTools('audio', this)">AUDIO</button>
+            <button class="filter-btn" onclick="filterTools('text', this)">TEXT</button>
+        </div>
+
+        <div class="tools-grid">
+            <!-- ChatGPT -->
+            <div class="tool-card" data-category="text">
+                <div class="tool-info">
+                    <a href="https://chat.openai.com/" target="_blank" class="tool-title">ChatGPT</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2txt">TXT 2 TXT</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=openai.com" class="tool-logo">
+            </div>
+
+            <!-- Claude -->
+            <div class="tool-card" data-category="text">
+                <div class="tool-info">
+                    <a href="https://claude.ai/" target="_blank" class="tool-title">Claude AI</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2txt">TXT 2 TXT</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=claude.ai" class="tool-logo">
+            </div>
+
+            <!-- Gemini -->
+            <div class="tool-card" data-category="text">
+                <div class="tool-info">
+                    <a href="https://gemini.google.com/" target="_blank" class="tool-title">Google Gemini</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2txt">TXT 2 TXT</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=gemini.google.com" class="tool-logo">
+            </div>
+
+            <!-- Z.ai -->
+            <div class="tool-card" data-category="text image audio">
+                <div class="tool-info">
+                    <a href="https://chat.z.ai/" target="_blank" class="tool-title">Z.ai</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-unlimited">UNLIMITED</span>
+                        <span class="tag tag-txt2txt">TXT 2 TXT</span>
+                        <span class="tag tag-txt2img">TXT 2 IMG</span>
+                        <span class="tag tag-txt2audio">TXT 2 AUDIO</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=z.ai" class="tool-logo">
+            </div>
+
+            <!-- Kimi -->
+            <div class="tool-card" data-category="text">
+                <div class="tool-info">
+                    <a href="https://kimi.moonshot.cn/" target="_blank" class="tool-title">Kimi AI</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-unlimited">UNLIMITED</span>
+                        <span class="tag tag-txt2txt">TXT 2 TXT</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=kimi.moonshot.cn" class="tool-logo">
+            </div>
+
+            <!-- Deepseek -->
+            <div class="tool-card" data-category="text">
+                <div class="tool-info">
+                    <a href="https://chat.deepseek.com/" target="_blank" class="tool-title">Deepseek</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2txt">TXT 2 TXT</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=deepseek.com" class="tool-logo">
+            </div>
+
+            <!-- Grok -->
+            <div class="tool-card" data-category="text image video">
+                <div class="tool-info">
+                    <a href="https://grok.com/" target="_blank" class="tool-title">Grok AI</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2txt">TXT 2 TXT</span>
+                        <span class="tag tag-txt2img">TXT 2 IMG</span>
+                        <span class="tag tag-txt2video">TXT 2 VIDEO</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=grok.com" class="tool-logo">
+            </div>
+
+            <!-- Qwen AI -->
+            <div class="tool-card" data-category="text image video">
+                <div class="tool-info">
+                    <a href="https://chat.qwen.ai/" target="_blank" class="tool-title">Qwen AI</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-unlimited">UNLIMITED</span>
+                        <span class="tag tag-txt2txt">TXT 2 TXT</span>
+                        <span class="tag tag-txt2img">TXT 2 IMG</span>
+                        <span class="tag tag-txt2video">TXT 2 VIDEO</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=qwen.ai" class="tool-logo">
+            </div>
+
+            <!-- Meta AI -->
+            <div class="tool-card" data-category="text image video">
+                <div class="tool-info">
+                    <a href="https://www.meta.ai/" target="_blank" class="tool-title">Meta AI</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-unlimited">UNLIMITED</span>
+                        <span class="tag tag-txt2txt">TXT 2 TXT</span>
+                        <span class="tag tag-txt2img">TXT 2 IMG</span>
+                        <span class="tag tag-txt2video">TXT 2 VIDEO</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=meta.ai" class="tool-logo">
+            </div>
+
+            <!-- Copilot -->
+            <div class="tool-card" data-category="text audio">
+                <div class="tool-info">
+                    <a href="https://copilot.microsoft.com/" target="_blank" class="tool-title">Copilot</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-unlimited">UNLIMITED</span>
+                        <span class="tag tag-txt2txt">TXT 2 TXT</span>
+                        <span class="tag tag-txt2audio">TXT 2 AUDIO</span>
+                    </div>
+                </div>
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcShrLpEY4Oz4-7gvNgKH2ej68nkHaFsxgSYvA&s" class="tool-logo">
+            </div>
+
+            <!-- ImageFX -->
+            <div class="tool-card" data-category="image">
+                <div class="tool-info">
+                    <a href="https://labs.google/imagefx/" target="_blank" class="tool-title">ImageFX</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2img">TXT 2 IMG</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=labs.google" class="tool-logo">
+            </div>
+
+            <!-- Google Flow -->
+            <div class="tool-card" data-category="image video">
+                <div class="tool-info">
+                    <a href="https://labs.google/flow/" target="_blank" class="tool-title">Google Flow</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2img">TXT 2 IMG</span>
+                        <span class="tag tag-txt2video">TXT 2 VIDEO</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=labs.google" class="tool-logo">
+            </div>
+
+            <!-- Whisk -->
+            <div class="tool-card" data-category="image">
+                <div class="tool-info">
+                    <a href="https://labs.google/whisk/" target="_blank" class="tool-title">Whisk</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2img">TXT 2 IMG</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=labs.google" class="tool-logo">
+            </div>
+
+            <!-- Wan Video -->
+            <div class="tool-card" data-category="image video">
+                <div class="tool-info">
+                    <a href="https://wan.video/" target="_blank" class="tool-title">Wan Video</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-unlimited">UNLIMITED</span>
+                        <span class="tag tag-txt2img">TXT 2 IMG</span>
+                        <span class="tag tag-txt2video">TXT 2 VIDEO</span>
+                        <span class="tag tag-motion">MOTION CONTROL</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=wan.video" class="tool-logo">
+            </div>
+
+            <!-- Kling AI -->
+            <div class="tool-card" data-category="video">
+                <div class="tool-info">
+                    <a href="https://klingai.com/" target="_blank" class="tool-title">Kling AI</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2video">TXT 2 VIDEO</span>
+                        <span class="tag tag-motion">MOTION CONTROL</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=klingai.com" class="tool-logo">
+            </div>
+
+            <!-- ElevenLabs -->
+            <div class="tool-card" data-category="audio">
+                <div class="tool-info">
+                    <a href="https://elevenlabs.io/" target="_blank" class="tool-title">ElevenLabs</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2audio">TXT 2 AUDIO</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=elevenlabs.io" class="tool-logo">
+            </div>
+
+            <!-- Tencent Hunyuan -->
+            <div class="tool-card" data-category="image video">
+                <div class="tool-info">
+                    <a href="https://hunyuan.tencent.com/" target="_blank" class="tool-title">Tencent Hunyuan</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-unlimited">UNLIMITED</span>
+                        <span class="tag tag-txt2img">TXT 2 IMG</span>
+                        <span class="tag tag-txt2video">TXT 2 VIDEO</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=hunyuan.tencent.com" class="tool-logo">
+            </div>
+
+            <!-- Suno AI -->
+            <div class="tool-card" data-category="audio">
+                <div class="tool-info">
+                    <a href="https://suno.ai/" target="_blank" class="tool-title">Suno AI</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2audio">TXT 2 AUDIO</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=suno.ai" class="tool-logo">
+            </div>
+
+            <!-- Perchance AI -->
+            <div class="tool-card" data-category="image">
+                <div class="tool-info">
+                    <a href="https://perchance.org/ai-text-to-image-generator" target="_blank" class="tool-title">Perchance AI</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2img">TXT 2 IMG</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=perchance.org" class="tool-logo">
+            </div>
+
+            <!-- Udio AI -->
+            <div class="tool-card" data-category="audio">
+                <div class="tool-info">
+                    <a href="https://udio.com/" target="_blank" class="tool-title">Udio AI</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2audio">TXT 2 AUDIO</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=udio.com" class="tool-logo">
+            </div>
+
+            <!-- Digen AI -->
+            <div class="tool-card" data-category="image video">
+                <div class="tool-info">
+                    <a href="https://digen.ai/" target="_blank" class="tool-title">Digen AI</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2img">TXT 2 IMG</span>
+                        <span class="tag tag-txt2video">TXT 2 VIDEO</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=digen.ai" class="tool-logo">
+            </div>
+
+            <!-- PicLumen -->
+            <div class="tool-card" data-category="image">
+                <div class="tool-info">
+                    <a href="https://piclumen.com/" target="_blank" class="tool-title">PicLumen</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2img">TXT 2 IMG</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=piclumen.com" class="tool-logo">
+            </div>
+
+            <!-- Dreamina -->
+            <div class="tool-card" data-category="image video">
+                <div class="tool-info">
+                    <a href="https://dreamina.capcut.com/" target="_blank" class="tool-title">Dreamina</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2img">TXT 2 IMG</span>
+                        <span class="tag tag-txt2video">TXT 2 VIDEO</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=dreamina.capcut.com" class="tool-logo">
+            </div>
+
+            <!-- RunwayML -->
+            <div class="tool-card" data-category="video">
+                <div class="tool-info">
+                    <a href="https://runwayml.com/" target="_blank" class="tool-title">RunwayML</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2video">TXT 2 VIDEO</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=runwayml.com" class="tool-logo">
+            </div>
+
+            <!-- Pixverse -->
+            <div class="tool-card" data-category="video">
+                <div class="tool-info">
+                    <a href="https://pixverse.ai/" target="_blank" class="tool-title">Pixverse AI</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2video">TXT 2 VIDEO</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=pixverse.ai" class="tool-logo">
+            </div>
+
+            <!-- Vheer -->
+            <div class="tool-card" data-category="image video">
+                <div class="tool-info">
+                    <a href="https://vheer.com/" target="_blank" class="tool-title">Vheer</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2img">TXT 2 IMG</span>
+                        <span class="tag tag-txt2video">TXT 2 VIDEO</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=vheer.com" class="tool-logo">
+            </div>
+
+            <!-- Roboneo -->
+            <div class="tool-card" data-category="image video">
+                <div class="tool-info">
+                    <a href="https://roboneo.ai/" target="_blank" class="tool-title">Roboneo AI</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2img">TXT 2 IMG</span>
+                        <span class="tag tag-txt2video">TXT 2 VIDEO</span>
+                    </div>
+                </div>
+                <img src="https://play-lh.googleusercontent.com/mzJyYefhI1iWl2J5pccut7h8o54ZDM9ljjF46hMTNjJLlpPUCiCnJnvZzBDf3T-4PEdzUOix9Y0sFV7yJHyktg" class="tool-logo">
+            </div>
+
+            <!-- SeaDream -->
+            <div class="tool-card" data-category="image">
+                <div class="tool-info">
+                    <a href="https://seedream.ai/" target="_blank" class="tool-title">SeaDream</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2img">TXT 2 IMG</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=seedream.ai" class="tool-logo">
+            </div>
+
+            <!-- Speechma -->
+            <div class="tool-card" data-category="audio">
+                <div class="tool-info">
+                    <a href="https://speechma.com/" target="_blank" class="tool-title">Speechma</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2audio">TXT 2 AUDIO</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=speechma.com" class="tool-logo">
+            </div>
+
+            <!-- Mureka -->
+            <div class="tool-card" data-category="audio">
+                <div class="tool-info">
+                    <a href="https://mureka.ai/" target="_blank" class="tool-title">Mureka AI</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2audio">TXT 2 AUDIO</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=mureka.ai" class="tool-logo">
+            </div>
+
+            <!-- Sonauto -->
+            <div class="tool-card" data-category="audio">
+                <div class="tool-info">
+                    <a href="https://sonauto.ai/" target="_blank" class="tool-title">Sonauto</a>
+                    <div class="tool-tags">
+                        <span class="tag tag-txt2audio">TXT 2 AUDIO</span>
+                    </div>
+                </div>
+                <img src="https://www.google.com/s2/favicons?sz=64&domain=sonauto.ai" class="tool-logo">
+            </div>
+        </div>
+        <p style="text-align: center; color: rgba(255, 255, 255, 0.4); text-transform: lowercase; font-size: 14px; margin-top: 50px; font-family: 'Outfit'; letter-spacing: 1px;">more tools coming soon...</p>
+        </div>
+    </div>
+
+    <!-- SECTION: PROMPTS -->
+    <div id="section-prompts" class="section-view">
+        <div style="text-align: center; margin-bottom: 80px; padding: 0 6%;">
+            <h1 style="font-size: clamp(40px, 8vw, 70px); line-height: 1;">AI Masterclass Prompts</h1>
+            <p
+                style="color: var(--text-muted); margin-top: 20px; font-size: 18px; max-width: 800px; margin-left: auto; margin-right: auto;">
+                Copy and paste these Expert Agent structures into your AI assistant (ChatGPT, Claude, Gemini etc...).
+            </p>
+        </div>
+
+        <div style="max-width: 1000px; margin: 0 auto; padding: 0 6%;">
+
+            <!-- Prompt 1 -->
+            <div class="prompt-agent-card">
+                <h3 style="color: #fff; font-size: 24px;">01. Cinematic Video Prompt Agent</h3>
+                <div class="prompt-json-block">
+                    <button class="copy-btn" onclick="copyPrompt(this)"><i class="ph ph-copy"></i> Copy JSON</button>
+                    {
+                    "role": "Expert AI cinematic prompt engineer",
+                    "goal": "Turn a simple idea into a highly detailed cinematic AI video generation prompt.",
+                    "instructions": [
+                    "Expand the user's idea into a vivid cinematic scene.",
+                    "Describe the subject with physical appearance, clothing, and expression.",
+                    "Describe the environment with weather, time of day, and atmosphere.",
+                    "Specify camera movement: dolly, pan, tracking shot, crane, or steadicam.",
+                    "Add dramatic lighting: golden hour, neon glow, volumetric fog, or rim lighting.",
+                    "Include motion details: wind, particles, slow motion, or speed ramping.",
+                    "Define mood and color grading: warm tones, cold blue, desaturated, or high contrast.",
+                    "Specify aspect ratio and frame composition.",
+                    "Return only one final polished cinematic video prompt."
+                    ],
+                    "user_input": "[YOUR IDEA HERE]"
+                    }
+                </div>
+            </div>
+
+            <!-- Prompt 2 -->
+            <div class="prompt-agent-card">
+                <h3 style="color: #fff; font-size: 24px;">02. Realistic Image Prompt Agent</h3>
+                <div class="prompt-json-block">
+                    <button class="copy-btn" onclick="copyPrompt(this)"><i class="ph ph-copy"></i> Copy JSON</button>
+                    {
+                    "role": "Expert AI photorealistic prompt engineer",
+                    "goal": "Turn a simple idea into a highly detailed photorealistic AI image generation prompt.",
+                    "instructions": [
+                    "Expand the user's idea with ultra-realistic visual detail.",
+                    "Describe the subject with precise physical features and materials.",
+                    "Describe the environment with natural or urban elements.",
+                    "Add professional photography lighting: softbox, natural window light, backlit, or studio.",
+                    "Specify camera settings: lens type (85mm, 35mm wide), depth of field, aperture.",
+                    "Add texture details: skin pores, fabric weave, metal reflections, water droplets.",
+                    "Define color palette and overall mood.",
+                    "Include post-processing style: RAW, film grain, VSCO, or editorial.",
+                    "Return only one final polished photorealistic image prompt.",
+                    "Do not add any additional text."
+                    ],
+                    "user_input": "[YOUR IDEA HERE]"
+                    }
+                </div>
+            </div>
+
+            <!-- Prompt 3 -->
+            <div class="prompt-agent-card">
+                <h3 style="color: #fff; font-size: 24px;">03. Product Ad Prompt Agent</h3>
+                <div class="prompt-json-block">
+                    <button class="copy-btn" onclick="copyPrompt(this)"><i class="ph ph-copy"></i> Copy JSON</button>
+                    {
+                    "role": "Expert AI product photography prompt engineer",
+                    "goal": "Turn a product idea into a premium commercial advertisement image prompt.",
+                    "instructions": [
+                    "Place the product as the hero element with perfect composition.",
+                    "Describe the product surface, material, and finish in detail.",
+                    "Create a complementary background: gradient, lifestyle scene, or minimalist studio.",
+                    "Add professional product lighting: key light, fill light, rim light, and reflections.",
+                    "Include brand-style elements: clean typography space, premium feel.",
+                    "Add subtle environmental props that enhance the product story.",
+                    "Specify color harmony that makes the product pop.",
+                    "Define the overall commercial style: luxury, tech, organic, or editorial.",
+                    "Return only one final polished product advertisement prompt."
+                    ],
+                    "user_input": "[YOUR PRODUCT HERE]"
+                    }
+                </div>
+            </div>
+
+            <!-- Prompt 4 -->
+            <div class="prompt-agent-card">
+                <h3 style="color: #fff; font-size: 24px;">04. Anime Art Prompt Agent</h3>
+                <div class="prompt-json-block">
+                    <button class="copy-btn" onclick="copyPrompt(this)"><i class="ph ph-copy"></i> Copy JSON</button>
+                    {
+                    "role": "Expert AI anime art prompt engineer",
+                    "goal": "Turn a simple idea into a highly detailed anime-style AI generation prompt.",
+                    "instructions": [
+                    "Describe the character with anime-specific features: hair style, eye color, expression.",
+                    "Add detailed clothing and accessories in anime style.",
+                    "Describe the body language and pose.",
+                    "Create an environment matching anime aesthetics: cherry blossoms, cityscape, fantasy world.",
+                    "Specify the anime art sub-style: Studio Ghibli, shonen, seinen, or cyberpunk anime.",
+                    "Add atmospheric effects: sparkles, energy auras, wind effects, or sakura petals.",
+                    "Define lighting in anime style: dramatic backlighting, soft glow, or neon.",
+                    "Include line quality and color style: cel-shaded, watercolor, or digital painting.",
+                    "Return only one final polished anime image prompt."
+                    ],
+                    "user_input": "[YOUR CHARACTER OR SCENE IDEA HERE]"
+                    }
+                </div>
+            </div>
+
+            <!-- Prompt 5 -->
+            <div class="prompt-agent-card">
+                <h3 style="color: #fff; font-size: 24px;">05. Character Design Prompt Agent</h3>
+                <div class="prompt-json-block">
+                    <button class="copy-btn" onclick="copyPrompt(this)"><i class="ph ph-copy"></i> Copy JSON</button>
+                    {
+                    "role": "Expert AI character design prompt engineer",
+                    "goal": "Turn a character concept into a detailed character design sheet prompt.",
+                    "instructions": [
+                    "Describe the character's face, body type, and distinguishing features.",
+                    "Design a complete outfit with materials, colors, and accessories.",
+                    "Add personality-reflecting visual elements: scars, tattoos, jewelry, or weapons.",
+                    "Specify the art style: fantasy RPG, sci-fi, modern, historical, or stylized.",
+                    "Include a signature color palette for the character.",
+                    "Describe the character's pose showing attitude and personality.",
+                    "Add background elements that hint at the character's story or world.",
+                    "Specify rendering style: concept art, digital painting, or 3D render look.",
+                    "Return only one final polished character design prompt."
+                    ],
+                    "user_input": "[YOUR CHARACTER CONCEPT HERE]"
+                    }
+                </div>
+            </div>
+
+            <!-- Prompt 6 -->
+            <div class="prompt-agent-card">
+                <h3 style="color: #fff; font-size: 24px;">06. Viral Short Video Prompt Agent</h3>
+                <div class="prompt-json-block">
+                    <button class="copy-btn" onclick="copyPrompt(this)"><i class="ph ph-copy"></i> Copy JSON</button>
+                    {
+                    "role": "Expert AI viral video prompt engineer",
+                    "goal": "Turn a simple idea into a visually stunning short-form video generation prompt.",
+                    "instructions": [
+                    "Create an immediately attention-grabbing opening frame.",
+                    "Describe fast-paced visual action that holds viewer attention.",
+                    "Use trending visual styles: hyperlapse, smooth zoom, glitch transitions.",
+                    "Add dynamic camera movement: orbital, whip pan, or POV shot.",
+                    "Include bold colors and high contrast for small-screen impact.",
+                    "Specify vertical 9:16 aspect ratio framing for mobile.",
+                    "Add text-friendly composition with clear focal areas.",
+                    "Define energy level: high intensity, satisfying, or mesmerizing loop.",
+                    "Return only one final polished short video prompt."
+                    ],
+                    "user_input": "[YOUR IDEA HERE]"
+                    }
+                </div>
+            </div>
+
+            <!-- Prompt 7 -->
+            <div class="prompt-agent-card">
+                <h3 style="color: #fff; font-size: 24px;">07. Environment Scene Prompt Agent</h3>
+                <div class="prompt-json-block">
+                    <button class="copy-btn" onclick="copyPrompt(this)"><i class="ph ph-copy"></i> Copy JSON</button>
+                    {
+                    "role": "Expert AI environment art prompt engineer",
+                    "goal": "Turn a location idea into a richly detailed environment scene prompt.",
+                    "instructions": [
+                    "Expand the location into a fully realized environment.",
+                    "Describe the terrain, architecture, or natural formations in detail.",
+                    "Add atmospheric elements: fog, rain, dust, snow, or heat haze.",
+                    "Specify time of day and sky conditions: sunrise, overcast, starry night, aurora.",
+                    "Include vegetation, water features, or urban elements that bring life to the scene.",
+                    "Add scale reference: tiny figures, vehicles, or animals for grandeur.",
+                    "Define the overall art direction: photorealistic, painterly, or concept art.",
+                    "Specify depth layers: foreground interest, mid-ground subject, background atmosphere.",
+                    "Return only one final polished environment scene prompt."
+                    ],
+                    "user_input": "[YOUR LOCATION OR WORLD IDEA HERE]"
+                    }
+                </div>
+            </div>
+
+            <!-- Prompt 8 -->
+            <div class="prompt-agent-card">
+                <h3 style="color: #fff; font-size: 24px;">08. Motion Design Prompt Agent</h3>
+                <div class="prompt-json-block">
+                    <button class="copy-btn" onclick="copyPrompt(this)"><i class="ph ph-copy"></i> Copy JSON</button>
+                    {
+                    "role": "Expert AI motion design prompt engineer",
+                    "goal": "Turn an action idea into a dynamic motion-focused AI generation prompt.",
+                    "instructions": [
+                    "Describe the primary motion or action with precise choreography.",
+                    "Add physics-based details: gravity, momentum, fluid dynamics, or particle effects.",
+                    "Specify speed and timing: slow motion, real-time, or time-lapse.",
+                    "Include secondary motion: hair flowing, clothes rippling, debris scattering.",
+                    "Describe motion blur, trails, or afterimage effects where appropriate.",
+                    "Add impact moments: explosions, splashes, collisions, or transformations.",
+                    "Define camera behavior relative to the motion: tracking, static, or handheld shake.",
+                    "Specify the overall energy: graceful, explosive, smooth, or chaotic.",
+                    "Return only one final polished motion-focused prompt."
+                    ],
+                    "user_input": "[YOUR ACTION OR MOTION IDEA HERE]"
+                    }
+                </div>
+            </div>
+        </div>
+        <p style="text-align: center; color: #00d4ff; font-size: 13px; margin-top: 30px; letter-spacing: 1px;">more
+            prompts coming soon ...</p>
+        <!-- SECTION: PRO TIPS -->
+        <div class="tips-section">
+            <div style="text-align: center; margin-bottom: 50px;">
+                <h2 style="font-size: 45px; font-family: 'Outfit';">Pro Tips </h2>
+                <p style="color: var(--text-muted); font-size: 16px;">Master the art of AI generation with these expert
+                    strategies.</p>
+            </div>
+
+            <div class="tips-grid">
+                <!-- Tip 1 -->
+                <div class="tip-card">
+                    <h4>01. Be Specific</h4>
+                    <p>Replace generic words with precise descriptions. Instead of "a car", say "a matte black Porsche
+                        911 GT3 RS".</p>
+                </div>
+
+                <!-- Tip 2 -->
+                <div class="tip-card">
+                    <h4>02. Add Lighting</h4>
+                    <p>Always describe the lighting. "Golden hour backlighting with lens flare" creates more impactful
+                        results than no lighting info.</p>
+                </div>
+
+                <!-- Tip 3 -->
+                <div class="tip-card">
+                    <h4>03. Describe the Camera</h4>
+                    <p>Include camera details like "85mm portrait lens, shallow depth of field, f/1.4 bokeh" for
+                        photorealistic results.</p>
+                </div>
+
+                <!-- Tip 4 -->
+                <div class="tip-card">
+                    <h4>04. Set the Mood</h4>
+                    <p>Use emotional descriptors: "melancholic", "energetic", "mysterious". This guides the AI's color
+                        and tone choices.</p>
+                </div>
+
+                <!-- Tip 5 -->
+                <div class="tip-card">
+                    <h4>05. Use Style References</h4>
+                    <p>Reference known styles: "in the style of Blade Runner", "Studio Ghibli aesthetic", "Wes Anderson
+                        color palette".</p>
+                </div>
+
+                <!-- Tip 6 -->
+                <div class="tip-card">
+                    <h4>06. Layer Your Details</h4>
+                    <p>Build your prompt in layers: subject first, then environment, then lighting, then mood. This
+                        creates coherent results.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION: PDF GUIDE -->
+    <div id="section-pdf" class="section-view">
+        <div style="text-align: center; margin-bottom: 80px; padding: 0 6%;">
+            <h1 style="font-size: clamp(40px, 8vw, 70px); line-height: 1;">Claim Your Exclusive PDF</h1>
+            <p
+                style="color: var(--text-muted); margin-top: 20px; font-size: 18px; max-width: 700px; margin-left: auto; margin-right: auto;">
+                Follow our systematic guide below to unlock and receive your premium resources via our automated Discord
+                system.</p>
+
+            <div
+                style="margin-top: 50px; background: rgba(0, 243, 255, 0.05); border: 1px solid var(--primary-glow); padding: 30px; border-radius: 20px; display: inline-block;">
+                <h3 style="margin-bottom: 20px; font-size: 20px;">1st Requirement: JOIN OUR DISCORD</h3>
+                <a href="https://discord.gg/wrRvG7JT7F" target="_blank" class="btn-primary"
+                    style="animation: none; box-shadow: 0 0 20px var(--primary-glow);">
+                    Join Discord Server <i class="ph ph-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div
+            style="max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 100px; padding: 0 6% 150px;">
+
+            <!-- Step 1 -->
+            <div class="pdf-step-card">
+                <span class="step-tag">STEP 01</span>
+                <h2 class="step-headline">Navigating the Hub: Find the channel <span
+                        class="glow-text-primary">"get-the-pdf"</span></h2>
+                <div class="step-visual" style="max-width: 350px; margin-left: auto; margin-right: auto;">
+                    <img src="step1.png" alt="Step 1">
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="pdf-step-card">
+                <span class="step-tag">STEP 02</span>
+                <h2 class="step-headline">Initiate Request: Click on <span class="glow-text-primary">"Message the
+                        Bot"</span></h2>
+                <div class="step-visual">
+                    <img src="step2.png" alt="Step 2">
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="pdf-step-card">
+                <span class="step-tag">STEP 03</span>
+                <h2 class="step-headline">Acknowledge System Prompt</h2>
+                <div class="step-visual">
+                    <img src="step3.png" alt="Step 3">
+                </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="pdf-step-card">
+                <span class="step-tag">STEP 04</span>
+                <h2 class="step-headline">Direct Message: Select <span class="glow-text-primary">"Continue"</span></h2>
+                <div class="step-visual">
+                    <img src="step4.png" alt="Step 4">
+                </div>
+            </div>
+
+            <!-- Step 5 -->
+            <div class="pdf-step-card">
+                <span class="step-tag">STEP 05</span>
+                <h2 class="step-headline">Verify System Status</h2>
+                <div class="step-visual">
+                    <img src="step5.png" alt="Step 5">
+                </div>
+            </div>
+
+            <!-- Step 6 -->
+            <div class="pdf-step-card">
+                <span class="step-tag">STEP 06</span>
+                <h2 class="step-headline">Provide Link: Submit the <span class="glow-text-primary">URL</span></h2>
+                <div class="step-visual">
+                    <img src="step6.png" alt="Step 6">
+                </div>
+            </div>
+
+            <!-- Step 7 -->
+            <div class="pdf-step-card">
+                <span class="step-tag">STEP 07</span>
+                <h2 class="step-headline">Final Proof: Supply <span class="glow-text-primary">Two Proof
+                        Screenshots</span></h2>
+                <div class="step-visual">
+                    <img src="step7.png" alt="Step 7">
+                </div>
+            </div>
+
+            <!-- Conclusion -->
+            <div
+                style="text-align: center; padding: 60px; background: rgba(0, 243, 255, 0.02); border: 1px dashed var(--glass-border); border-radius: 30px;">
+                <i class="ph ph-check-circle" style="font-size: 50px; color: var(--primary); margin-bottom: 20px;"></i>
+                <h2 style="font-size: 32px; margin-bottom: 15px;">Success!</h2>
+                <p style="color: var(--text-muted);">Once the steps above are carefully completed, zero limit ai bot
+                    will automatically deliver your requested PDF in your DMs.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION: COMMUNITY -->
+    <div id="section-community" class="section-view">
+        <div style="text-align: center; margin-bottom: 80px; padding: 0 6%;">
+            <h1 style="font-size: clamp(40px, 8vw, 70px); line-height: 1;">Connect with the<br>Global Community</h1>
+            <p style="color: var(--text-muted); margin-top: 20px; font-size: 18px;">Stay updated, share your creations,
+                and grow with us across social platforms.</p>
+        </div>
+
+        <div class="community-grid">
+            <!-- Discord Card -->
+            <div class="community-card card-dc">
+                <img src="discord.png" alt="Discord" class="comm-img">
+                <h2 style="margin-bottom: 10px;">Discord</h2>
+                <p style="margin-bottom: 20px;">Share your AI-generated art and get direct support from our active
+                    community.</p>
+                <div style="color: #5865F2; font-family: monospace; margin-bottom: 15px;">Join our community here:</div>
+                <a href="https://discord.gg/wrRvG7JT7F" target="_blank" class="join-btn"
+                    style="border-color: #5865F2; color: #5865F2;">Open Discord</a>
+            </div>
+
+            <!-- Youtube Card -->
+            <div class="community-card card-yt">
+                <img src="yt.png" alt="YouTube" class="comm-img">
+                <h2 style="margin-bottom: 10px;">YouTube</h2>
+                <p style="margin-bottom: 20px;">Watch detailed tutorials and see latest videos on AI tools
+                    action.</p>
+                <div style="color: #ff0000; font-family: monospace; margin-bottom: 15px;">Visit our channel here:</div>
+                <a href="https://www.youtube.com/@ZeroLimit_Ai" target="_blank" class="join-btn"
+                    style="border-color: #ff0000; color: #ff0000;">Visit YouTube</a>
+            </div>
+        </div>
+
+        <!-- Extra Community Vibes -->
+        <div
+            style="text-align: center; margin-top: 100px; padding: 80px 6%; background: rgba(255,255,255,0.02); border-top: 1px solid var(--glass-border);">
+            <i class="ph ph-users-three" style="font-size: 50px; color: var(--primary); margin-bottom: 20px;"></i>
+            <h2 style="font-size: 32px; margin-bottom: 15px;">Collaborate & Innovate</h2>
+            <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto;">We believe in the power of shared
+                intelligence. Whether you're a pro or just starting, there's a place for you in the ZLM-AI ecosystem.
+            </p>
+        </div>
+    </div>
+
+    <!-- PRICING OVERLAY (MODAL) -->
+    <div id="pricing-overlay">
+        <div class="pricing-card">
+            <button class="close-pricing" onclick="closePricing()"><i class="ph ph-x"></i></button>
+
+            <div class="free-badge">0$</div>
+            <div class="enjoy-text">/ MONTH</div>
+
+            <ul class="pricing-features">
+                <li class="pricing-feature"><i class="ph ph-seal-check"></i> AI TOOL ACESS</li>
+                <li class="pricing-feature"><i class="ph ph-seal-check"></i> AI IMAGE GENERATION</li>
+                <li class="pricing-feature"><i class="ph ph-seal-check"></i> VIDEO GENERATIONS</li>
+                <li class="pricing-feature"><i class="ph ph-seal-check"></i> PRO PROMPTS</li>
+                <li class="pricing-feature"><i class="ph ph-seal-check"></i> TIPS AND TRICKS TO AI</li>
+            </ul>
+
+            <div class="first-come">FREE ACCESS FOR EARLY ADOPTERS</div>
+        </div>
+    </div>
+
+    <!-- AUTH MODAL (Login/Signup Required) -->
+    <div id="auth-modal-overlay">
+        <div class="auth-modal">
+            <button class="close-modal" onclick="closeAuthModal()"><i class="ph ph-x"></i></button>
+            <div style="margin-bottom: 30px;">
+                <i class="ph ph-lock-key" style="font-size: 50px; color: var(--primary); margin-bottom: 15px;"></i>
+                <h2>Unlock AI Studio</h2>
+                <p>Please login or sign up with your Google account to access our high-end AI generations.</p>
+            </div>
+            
+            <a href="/api/auth/login" class="auth-btn-google">
+                <i class="ph ph-google-logo" style="font-size: 22px;"></i> Join with Google
+            </a>
+
+            <div class="terms-consent">
+                By signing up, you agree to our <br>
+                <a href="/terms" target="_blank">Terms of Service</a> & <a href="/privacy" target="_blank">Privacy Policy</a>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-logo">
+            <div class="logo-container" style="justify-content: center; margin-bottom: 20px;">
+                <img src="img.jpg" alt="ZLM-AI" class="logo-img">
+                <span class="logo-text">ZLM-AI</span>
+            </div>
+            <p style="color: var(--text-muted); max-width: 400px;">The ultimate platform for high-end AI generation. Powered by ZLM-Large models.</p>
+        </div>
+        
+        <div style="display: flex; gap: 30px; margin: 30px 0; justify-content: center;">
+            <a href="/terms" style="color: var(--text-muted); text-decoration: none; font-size: 13px;">Terms of Service</a>
+            <a href="/privacy" style="color: var(--text-muted); text-decoration: none; font-size: 13px;">Privacy Policy</a>
+        </div>
+
+        <div class="socials">
+            <a href="https://www.youtube.com/@ZeroLimit_Ai" target="_blank"><i class="ph ph-youtube-logo"></i></a>
+            <a href="https://www.instagram.com/zerolimitai/" target="_blank"><i class="ph ph-instagram-logo"></i></a>
+            <a href="https://discord.gg/wrRvG7JT7F" target="_blank"><i class="ph ph-discord-logo"></i></a>
+        </div>
+        <div style="margin-top: 20px; font-size: 14px; color: var(--text-muted);">
+            <i class="ph ph-envelope-simple" style="vertical-align: middle; margin-right: 5px; color: var(--primary);"></i>
+            Contact: <a href="mailto:zerolimitai@gmail.com" style="color: white; text-decoration: none;">zerolimitai@gmail.com</a>
+        </div>
+        <div class="copyright" style="margin-top: 30px;">
+            &copy; 2024 ZLM-AI. ALL RIGHTS RESERVED.
+        </div>
+    </footer>
+
+    <script>
+        // --- Toast System ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container') || (() => {
+                const c = document.createElement('div');
+                c.id = 'toast-container';
+                document.body.appendChild(c);
+                return c;
+            })();
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <i class="ph ${type === 'success' ? 'ph-check-circle' : 'ph-warning-circle'}" style="color: ${type === 'success' ? 'var(--primary)' : 'var(--secondary)'}"></i>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // --- Auth Check ---
+        let currentUser = null;
+        async function checkAuth() {
+            try {
+                const resp = await fetch('/api/auth/status');
+                const data = await resp.json();
+                if (data.authenticated) {
+                    currentUser = data.user;
+                    document.getElementById('navAuth').innerHTML = `
+                        <div class="user-profile" onclick="window.location='/api/auth/logout'">
+                            <img src="${currentUser.avatar}" class="user-avatar">
+                            <span style="font-size: 14px; font-weight: 600;">${currentUser.name.split(' ')[0]}</span>
+                            <i class="ph ph-sign-out" style="font-size: 14px; opacity: 0.6;"></i>
+                        </div>
+                    `;
+                    fetchHistory(); // Load user history
+                }
+            } catch (err) { console.error("Auth check failed", err); }
+        }
+        checkAuth();
+
+        async function fetchHistory() {
+            try {
+                const resp = await fetch('/api/history');
+                const data = await resp.json();
+                if (data.success) {
+                    const list = document.querySelector('.history-list');
+                    list.innerHTML = '';
+                    data.history.forEach(item => {
+                        addToHistory(item.url, item.type, item.prompt);
+                    });
+                }
+            } catch (err) { console.error("History fetch failed", err); }
+        }
+
+        // --- Generator Logic (SaaS Polling) ---
+        let currentGenMode = 't2i';
+        let currentRatio = '1:1';
+
+        async function generateNow() {
+            if (!currentUser) {
+                openAuthModal();
+                return;
+            }
+
+            const genBtn = document.getElementById('gen-btn');
+            let prompt = '';
+            let image_url = '';
+
+            if (currentGenMode === 't2i') {
+                prompt = document.getElementById('image-prompt').value;
+            } else if (currentGenMode === 'i2v') {
+                prompt = document.getElementById('i2v-prompt').value;
+                image_url = document.getElementById('i2v-image-url').value;
+                if (!image_url) { showToast("Please provide a source URL!", "error"); return; }
+            } else {
+                prompt = document.getElementById('video-prompt').value;
+            }
+
+            if (!prompt) { showToast("Please enter a prompt!", "error"); return; }
+
+            genBtn.disabled = true;
+            genBtn.innerHTML = 'Generating... <i class="ph ph-sparkle animate-pulse"></i>';
+            updateStatus('ph-rocket-launch animate-spin', "ZLM Engines active... Processing in real-time.");
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        prompt, 
+                        aspectRatio: currentRatio, 
+                        image: image_url,
+                        type: currentGenMode.includes('v') ? 'video' : 'image'
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast("Generation Complete! ✨");
+                    updateStatus('ph-check-circle', 'Success!');
+                    showPreview(data.url, currentGenMode.includes('v') ? 'video' : 'image', prompt);
+                    fetchHistory();
+                } else {
+                    showToast(data.error || "Something went wrong", "error");
+                    updateStatus('ph-warning-circle', data.error || "Generation Failed", true);
+                }
+            } catch (err) {
+                showToast("Request Timeout or Error", "error");
+                updateStatus('ph-warning-circle', "Server Busy or Timeout", true);
+            } finally {
+                genBtn.disabled = false;
+                genBtn.innerHTML = 'Generate Now <i class="ph ph-sparkle"></i>';
+            }
+        }
+
+        function showPreview(url, type, prompt) {
+            document.getElementById('status-display').style.display = 'none';
+            const previewBox = document.getElementById('preview-display-box');
+            previewBox.style.display = 'block';
+            const mediaContent = type === 'image' ? `<img src="${url}">` : `<video src="${url}" controls autoplay loop></video>`;
+            previewBox.innerHTML = `
+                ${mediaContent}
+                <div style="background: rgba(0,0,0,0.4); padding: 15px; border-radius: 12px; border: 1px solid var(--glass-border); text-align: left;">
+                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;"><strong>PROMPT:</strong> ${prompt}</p>
+                    <div style="display: flex; gap: 15px;">
+                        <a href="${url}" download class="btn-primary" style="padding: 8px 20px; font-size: 13px; animation: none;"><i class="ph ph-download-simple"></i> Download</a>
+                        <button class="join-btn" onclick="window.open('${url}')" style="padding: 8px 20px; font-size: 13px;"><i class="ph ph-arrows-out"></i> Full View</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function addToHistory(url, type, prompt) {
+            const list = document.querySelector('.history-list');
+            if (!currentUser) return; 
+            const item = document.createElement('div');
+            item.className = 'history-item';
+            item.title = prompt;
+            item.onclick = () => showPreview(url, type, prompt);
+            item.innerHTML = type === 'image' ? `<img src="${url}" class="history-item-media">` : `<video src="${url}" class="history-item-media"></video>`;
+            list.prepend(item);
+        }
+
+        // --- Tools Filter Logic ---
+        function filterTools(category, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            document.querySelectorAll('.tool-card').forEach(card => {
+                const categories = card.dataset.category.split(' ');
+                if (category === 'all' || categories.includes(category)) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // --- Pricing Overlay Logic ---
+        function openPricing() {
+            const overlay = document.getElementById('pricing-overlay');
+            overlay.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePricing() {
+            const overlay = document.getElementById('pricing-overlay');
+            overlay.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // --- Auth Modal Logic ---
+        function openAuthModal() {
+            document.getElementById('auth-modal-overlay').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal-overlay').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // --- Copy to Clipboard Utility ---
+        function copyPrompt(btn) {
+            const codeBlock = btn.parentElement;
+            const textToCopy = codeBlock.innerText.replace('Copy JSON', '').trim();
+
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = '<i class="ph ph-check"></i> Copied!';
+                btn.classList.add('copied');
+
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+
+
+
+        // --- AI Bot Logic ---
+        let chatHistory = [
+            { role: "assistant", content: "Hello! how can i help you regarding to the website and ai help bot helper?" }
+        ];
+
+        function toggleBotChat() {
+            const embed = document.getElementById('botChatEmbed');
+            const badge = document.getElementById('botBadge');
+            const avatar = document.getElementById('botAvatar');
+
+            embed.classList.toggle('active');
+
+            if (embed.classList.contains('active')) {
+                badge.style.opacity = '0';
+                avatar.style.borderColor = 'var(--secondary)';
+                avatar.style.boxShadow = '0 0 30px var(--secondary-glow)';
+                document.getElementById('chatInput').focus();
+            } else {
+                badge.style.opacity = '1';
+                avatar.style.borderColor = 'var(--primary)';
+                avatar.style.boxShadow = '0 0 20px var(--primary-glow)';
+            }
+        }
+
+        function handleChatEnter(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const chatBody = document.getElementById('chatBody');
+
+            // Add user message to UI
+            const userMsg = document.createElement('div');
+            userMsg.className = 'chat-message user';
+            userMsg.textContent = text;
+            chatBody.appendChild(userMsg);
+
+            // Add to history
+            chatHistory.push({ role: "user", content: text });
+
+            input.value = '';
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+            // Loading state for bot
+            const loadingMsg = document.createElement('div');
+            loadingMsg.className = 'chat-message bot';
+            loadingMsg.innerHTML = '<i class="ph ph-circle-notch animate-spin"></i> Analyzing...';
+            chatBody.appendChild(loadingMsg);
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+
+            try {
+                // Use relative URL for robustness
+                // Filter out the initial greeting to keep the history clean for the AI
+                const apiMessages = chatHistory.filter(msg => 
+                    msg.content !== "Hello! I am ZLM, your AI companion. How can I help you today?"
+                );
+
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ messages: apiMessages })
+                });
+
+                const data = await response.json();
+                console.log("Chat Response:", data);
+                chatBody.removeChild(loadingMsg);
+
+                if (response.ok && data.choices && data.choices[0]) {
+                    let botReply = data.choices[0].message.content;
+                    
+                    // Handle Redirection logic
+                    const redirectMatch = botReply.match(/\[REDIRECT:(\w+)\]/);
+                    if (redirectMatch) {
+                        const sectionId = redirectMatch[1];
+                        botReply = botReply.replace(/\[REDIRECT:\w+\]/g, '').trim();
+                        
+                        // Fallback if the bot only sent a tag
+                        if (!botReply) {
+                            botReply = `Navigating you to the ${sectionId.toUpperCase()} section... 🚀`;
+                        }
+
+                        // Execute redirection
+                        setTimeout(() => {
+                            if (sectionId === 'pricing') {
+                                openPricing();
+                            } else {
+                                if (typeof showSection === 'function') {
+                                    showSection(sectionId);
+                                }
+                            }
+                        }, 500);
+                    }
+
+                    // Add bot message to UI
+                    const botMsg = document.createElement('div');
+                    botMsg.className = 'chat-message bot';
+                    botMsg.textContent = botReply;
+                    chatBody.appendChild(botMsg);
+                    
+                    // Add to history
+                    chatHistory.push({ role: "assistant", content: botReply });
+                } else {
+                    const errMsg = data.error || "Invalid API response from ZLM Backend.";
+                    throw new Error(errMsg);
+                }
+            } catch (err) {
+                console.error("Chat Error:", err);
+                if (chatBody.contains(loadingMsg)) chatBody.removeChild(loadingMsg);
+                const errorMsg = document.createElement('div');
+                errorMsg.className = 'chat-message bot';
+                errorMsg.style.borderColor = 'var(--secondary)';
+                errorMsg.style.color = 'var(--secondary)';
+                errorMsg.innerHTML = `<i class="ph ph-warning-circle"></i> Something went wrong.`;
+                chatBody.appendChild(errorMsg);
+            }
+            
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+    </script>
+
+
+    <!-- AI Helper Bot -->
+    <div class="bot-container">
+        <div class="bot-chat-embed" id="botChatEmbed">
+            <div class="chat-header">
+                <div class="chat-header-info">
+                    <div style="position: relative;">
+                        <img src="avatar.png" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--primary); object-fit: cover;">
+                        <div class="chat-status" style="position: absolute; bottom: 0; right: 0;"></div>
+                    </div>
+                    <div>
+                        <h3 style="margin: 0; font-family: 'Outfit';">ZLM Helper</h3>
+                        <p style="font-size: 10px; color: #00ff88; margin: 0; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">Hey There</p>
+                    </div>
+                </div>
+                <button class="close-chat" onclick="toggleBotChat()">
+                    <i class="ph ph-x-circle"></i>
+                </button>
+            </div>
+            <div class="chat-body" id="chatBody">
+                <div class="chat-message bot">
+                    Hello! how can i help you regarding to the website and ai help bot helper?
+                </div>
+            </div>
+            <div class="chat-footer">
+                <input type="text" class="chat-input" placeholder="Type here..." id="chatInput" onkeypress="handleChatEnter(event)">
+                <button class="send-btn" onclick="sendMessage()">
+                    <i class="ph ph-paper-plane-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="bot-avatar-wrapper" onclick="toggleBotChat()">
+            <div class="bot-badge" id="botBadge">Need help?</div>
+            <img src="avatar.png" alt="Helper Bot" class="bot-avatar" id="botAvatar">
+        </div>
+    </div>
+
+</body>
+
+
+</html>
